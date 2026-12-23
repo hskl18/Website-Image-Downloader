@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import * as cheerio from "cheerio";
+import { imageUrls } from "../../../lib/server/image-urls";
 import JSZip from "jszip";
 import crypto from "crypto";
 import { mapWithConcurrency } from "../../../lib/server/concurrency";
@@ -144,61 +144,12 @@ export async function POST(request: NextRequest) {
     const htmlBytes = await readResponseBytes(response, MAX_PAGE_BYTES);
     const html = new TextDecoder().decode(htmlBytes);
     const finalPageUrl = getFinalUrl(response);
-    const $ = cheerio.load(html);
-    const imageUrls = new Set<string>();
-    const addImageUrl = (candidate: string | undefined) => {
-      if (candidate && imageUrls.size < MAX_DISCOVERED_URLS) {
-        imageUrls.add(candidate);
-      }
-    };
-
-    // Extract images from various sources
-    // 1. IMG tags
-    $("img").each((_, el) => {
-      const src =
-        $(el).attr("src") ||
-        $(el).attr("data-src") ||
-        $(el).attr("data-original");
-      addImageUrl(src);
-
-      // Handle srcset
-      const srcset = $(el).attr("srcset");
-      if (srcset) {
-        srcset.split(",").forEach((s) => {
-          const url = s.trim().split(/\s+/)[0];
-          addImageUrl(url);
-        });
-      }
-    });
-
-    // 2. CSS background images
-    $("*").each((_, el) => {
-      const style = $(el).attr("style");
-      if (style) {
-        const bgMatch = style.match(
-          /background-image:\s*url\(['"]?([^'")\s]+)['"]?\)/i
-        );
-        addImageUrl(bgMatch?.[1]);
-      }
-    });
-
-    // 3. Meta images (Open Graph, Twitter)
-    $('meta[property="og:image"], meta[name="twitter:image"]').each((_, el) => {
-      const content = $(el).attr("content");
-      addImageUrl(content);
-    });
-
-    // 4. Favicons
-    $('link[rel*="icon"]').each((_, el) => {
-      const href = $(el).attr("href");
-      addImageUrl(href);
-    });
 
     // Convert to absolute URLs and filter
     const validUrls: string[] = [];
     const seenUrls = new Set<string>();
 
-    Array.from(imageUrls).forEach((src) => {
+    imageUrls(html, MAX_DISCOVERED_URLS).forEach((src) => {
       try {
         const absoluteUrl = new URL(src, finalPageUrl).href;
 

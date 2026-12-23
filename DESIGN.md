@@ -9,7 +9,7 @@ The threat-by-threat list of controls and tests is in [docs/security-model.md](d
 1. `app/api/download-images/route.ts` reads at most 4 KiB of JSON and parses the URL.
 2. A process-wide `JobLimiter` admits at most two jobs, and a 30-second job deadline starts.
 3. `safeFetch` in `lib/server/egress.ts` validates the URL, resolves it, pins the address, and fetches the page with manual redirects.
-4. `readResponseBytes` in `lib/server/response-limits.ts` streams the page into a 2 MiB budget, and cheerio extracts at most 160 candidates.
+4. `readResponseBytes` in `lib/server/response-limits.ts` streams the page into a 2 MiB budget, and parse5 extracts at most 160 candidates.
 5. `mapWithConcurrency` downloads at most 40 images four at a time, each through `safeFetch`, each within 8 MiB, all within a shared 32 MiB budget.
 6. `detectImageFormat` keeps only JPEG, PNG, GIF, and WebP by byte signature, and JSZip builds the archive.
 
