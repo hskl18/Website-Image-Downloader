@@ -52,7 +52,7 @@ curl -s -H 'content-type: application/json' \
   https://website-image-downloader.vercel.app/api/download-images
 ```
 
-In CI, 44 tests run without internet access and cover blocked address ranges, private DNS answers, DNS rebinding, redirect revalidation, size limits, byte-level format checks, and job concurrency.
+In CI, 46 tests run without internet access and cover blocked address ranges, private DNS answers, DNS rebinding, redirect revalidation, size limits, byte-level format checks, and job concurrency.
 One of them sends the built-in `fetch` through the pinned `Agent` to a loopback server, which catches both real-connection failures in [DESIGN.md](DESIGN.md).
 The [attack matrix](docs/security-model.md) maps each threat to its control and its test, and [DESIGN.md](DESIGN.md) explains the decisions and the failures found along the way.
 
